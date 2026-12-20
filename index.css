@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #040814;
+  --accent-cyan: #00d2ff;
+  --accent-royal: #3b82f6;
+  --accent-gold: #f59e0b;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(0, 210, 255, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 95% 5%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(245, 158, 11, 0.06), transparent 60%);
+  background-attachment: fixed;
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+}
+
+.font-display {
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Glassmorphism Broadcast Card */
+.pro-card {
+  background: linear-gradient(145deg, rgba(14, 24, 52, 0.86), rgba(7, 13, 30, 0.92));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(0, 210, 255, 0.28);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.pro-card:hover {
+  border-color: rgba(0, 210, 255, 0.42);
+  box-shadow: 0 16px 38px rgba(0, 210, 255, 0.12);
+}
+.pro-card-lift:hover { transform: translateY(-3px); }
+
+/* Primary Gradient CTA Button */
+.btn-electric {
+  background: linear-gradient(90deg, #00d2ff 0%, #3b82f6 100%);
+  color: #040814;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 18px rgba(0, 210, 255, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+.btn-electric:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0, 210, 255, 0.42);
+}
+.btn-electric:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Live Broadcast Pulse */
+.badge-live { animation: pulseLive 1.4s ease-in-out infinite; }
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  50% { opacity: 0.72; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* Top Broadcast Ticker */
+.ticker-wrap { overflow: hidden; white-space: nowrap; position: relative; }
+.ticker-track { display: inline-flex; align-items: center; gap: 1.5rem; }
+.ticker-track.scrolling { animation: tickerScroll 34s linear infinite; }
+.ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Smooth View Fade-In */
+.page-fade { animation: pageFadeIn 0.28s ease-out; }
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Active Nav State */
+.nav-btn { position: relative; }
+.nav-btn.active { color: #00d2ff; background: rgba(0, 210, 255, 0.12); }
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00d2ff, transparent);
+  border-radius: 999px;
+}
+
+/* Team Monogram Shield */
+.team-shield {
+  clip-path: polygon(50% 0%, 100% 18%, 100% 66%, 50% 100%, 0% 66%, 0% 18%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #040814;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #040814; }
+::-webkit-scrollbar-thumb { background: #1c2c52; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #00d2ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track.scrolling, .badge-live, .page-fade { animation: none; }
+}
