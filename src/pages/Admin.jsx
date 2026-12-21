@@ -364,7 +364,7 @@ export default function Admin() {
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'overview';
 
   if (!authChecked) return <div className="pro-card p-10 text-center text-slate-300 text-sm">Checking session…</div>;
-  if (!isAdmin) return <Navigate to="/login" replace />;
+  if (!isAdmin) return <Navigate to="/admin-login" replace />;
 
   return (
     <>

@@ -46,6 +46,10 @@ Vite serves the site at http://localhost:5173 and proxies `/api` to the Express 
 2. Add the four environment variables above.
 3. Deploy. `vercel.json` sends `/api/*` to the Node function and everything else to the React app.
 
+## User accounts
+
+Visitors can register at `/register` and sign in at `/login`. Accounts live in the `users` table (name, email, scrypt-hashed password); sessions use an httpOnly cookie. Re-run `npm run db:migrate` after pulling this update to create the table.
+
 ## Admin
 
-Open `/login` and sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Add Teams → Players → Tournaments → Matches. Standings, leaderboard, statistics and the live ticker are calculated from what you enter. Public pages refresh every 15 seconds.
+Open `/admin-login` (footer link "Admin") and sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Add Teams → Players → Tournaments → Matches. Standings, leaderboard, statistics and the live ticker are calculated from what you enter. Public pages refresh every 15 seconds.

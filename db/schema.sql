@@ -60,4 +60,12 @@ CREATE INDEX IF NOT EXISTS idx_matches_status ON matches (status);
 
 CREATE INDEX IF NOT EXISTS idx_matches_date ON matches (match_date, match_time);
 
-CREATE INDEX IF NOT EXISTS idx_players_team ON players (team_id)
+CREATE INDEX IF NOT EXISTS idx_players_team ON players (team_id);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)

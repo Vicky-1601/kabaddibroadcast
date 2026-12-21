@@ -14,6 +14,7 @@ export function AppProvider({ children }) {
   const [error, setError] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [user, setUser] = useState(null);
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
@@ -42,10 +43,10 @@ export function AppProvider({ children }) {
   }, [refresh]);
 
   useEffect(() => {
-    api.get('/api/auth/me')
-      .then((r) => setIsAdmin(Boolean(r.isAdmin)))
-      .catch(() => {})
-      .finally(() => setAuthChecked(true));
+    Promise.all([
+      api.get('/api/auth/me').then((r) => setIsAdmin(Boolean(r.isAdmin))).catch(() => {}),
+      api.get('/api/users/me').then((r) => setUser(r.user)).catch(() => {}),
+    ]).finally(() => setAuthChecked(true));
   }, []);
 
   const run = useCallback(async (fn, okMessage) => {
@@ -77,6 +78,33 @@ export function AppProvider({ children }) {
     setIsAdmin(false);
   }, []);
 
+  const register = useCallback(async (body) => {
+    try {
+      const r = await api.post('/api/users/register', body);
+      setUser(r.user);
+      return true;
+    } catch (e) {
+      showToast(e.message, 'error');
+      return false;
+    }
+  }, [showToast]);
+
+  const userLogin = useCallback(async (email, password) => {
+    try {
+      const r = await api.post('/api/users/login', { email, password });
+      setUser(r.user);
+      return true;
+    } catch (e) {
+      showToast(e.message, 'error');
+      return false;
+    }
+  }, [showToast]);
+
+  const userLogout = useCallback(async () => {
+    try { await api.post('/api/users/logout'); } catch { /* ignore */ }
+    setUser(null);
+  }, []);
+
   const teamMap = useMemo(() => new Map(data.teams.map((t) => [t.id, t])), [data.teams]);
   const getTeam = useCallback((id) => teamMap.get(Number(id)) || FREE_AGENT, [teamMap]);
   const getTeamName = useCallback((id) => getTeam(id).name, [getTeam]);
@@ -101,6 +129,7 @@ export function AppProvider({ children }) {
   const value = {
     ...data, loaded, error, refresh,
     isAdmin, authChecked, login, logout,
+    user, register, userLogin, userLogout,
     toasts, showToast,
     getTeam, getTeamName, getTournamentName,
     actions,

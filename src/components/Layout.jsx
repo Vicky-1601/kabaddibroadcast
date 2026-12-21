@@ -47,28 +47,49 @@ function Ticker() {
 }
 
 function AuthActions({ onNavigate }) {
-  const { isAdmin, logout, showToast } = useApp();
+  const { isAdmin, logout, user, userLogout, showToast } = useApp();
   const navigate = useNavigate();
+  const ghost = 'px-3 py-2 rounded-xl border border-white/15 text-slate-200 hover:border-electric hover:text-electric text-xs font-semibold transition';
+  const out = 'px-3 py-2 rounded-xl border border-white/15 text-slate-200 hover:border-red-400 hover:text-red-300 text-xs font-semibold transition';
 
-  if (isAdmin) {
-    return (
-      <>
-        <Link to="/admin" onClick={onNavigate} className="btn-electric text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-          <i className="fa-solid fa-gauge-high"></i>Dashboard
-        </Link>
-        <button
-          onClick={async () => { await logout(); showToast('Logged out successfully.', 'info'); onNavigate?.(); navigate('/'); }}
-          className="px-3 py-2 rounded-xl border border-white/15 text-slate-200 hover:border-red-400 hover:text-red-300 text-xs font-semibold transition"
-        >
-          Logout
-        </button>
-      </>
-    );
-  }
   return (
-    <Link to="/login" onClick={onNavigate} className="btn-electric text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-      <i className="fa-solid fa-lock"></i>Admin Login
-    </Link>
+    <>
+      {isAdmin && (
+        <>
+          <Link to="/admin" onClick={onNavigate} className="btn-electric text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <i className="fa-solid fa-gauge-high"></i>Dashboard
+          </Link>
+          <button
+            onClick={async () => { await logout(); showToast('Admin logged out.', 'info'); onNavigate?.(); navigate('/'); }}
+            className={out}
+          >
+            Admin Logout
+          </button>
+        </>
+      )}
+      {user && (
+        <>
+          <span className="text-xs text-slate-300 flex items-center gap-1.5 max-w-[140px]">
+            <i className="fa-solid fa-circle-user text-electric"></i>
+            <span className="truncate">{user.name}</span>
+          </span>
+          <button
+            onClick={async () => { await userLogout(); showToast('Logged out successfully.', 'info'); onNavigate?.(); navigate('/'); }}
+            className={out}
+          >
+            Logout
+          </button>
+        </>
+      )}
+      {!user && (
+        <>
+          <Link to="/login" onClick={onNavigate} className={ghost}>Sign In</Link>
+          <Link to="/register" onClick={onNavigate} className="btn-electric text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <i className="fa-solid fa-user-plus"></i>Register
+          </Link>
+        </>
+      )}
+    </>
   );
 }
 
@@ -200,7 +221,7 @@ export default function Layout() {
             <i className="fa-solid fa-bolt text-electric"></i>
             <span>&copy; {new Date().getFullYear()} <strong className="text-white">KABADDI <span className="text-electric">PRO</span></strong> Broadcast Tournament Management System</span>
           </div>
-          <span>Live data from the league database</span>
+          <div className="flex items-center gap-4"><span>Live data from the league database</span><Link to="/admin-login" className="text-slate-300 hover:text-electric underline underline-offset-4 transition">Admin</Link></div>
         </div>
       </footer>
     </div>

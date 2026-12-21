@@ -10,6 +10,8 @@ import Live from './pages/Live.jsx';
 import Statistics from './pages/Statistics.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
 import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import AdminLogin from './pages/AdminLogin.jsx';
 import Admin from './pages/Admin.jsx';
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="statistics" element={<Statistics />} />
         <Route path="leaderboard" element={<Leaderboard />} />
         <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        <Route path="admin-login" element={<AdminLogin />} />
         <Route path="admin" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -1,5 +1,8 @@
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import jwt from 'jsonwebtoken';
+
+const scrypt = promisify(crypto.scrypt);
 
 const COOKIE = 'kp_admin';
 const MAX_AGE_SECONDS = 60 * 60 * 8;
@@ -52,4 +55,47 @@ export function isAdmin(req) {
 export function requireAdmin(req, res, next) {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Admin login required' });
   next();
+}
+
+/* ---------- public users ---------- */
+const USER_COOKIE = 'kp_user';
+
+export async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(password, salt, 64);
+  return `scrypt$${salt.toString('hex')}$${key.toString('hex')}`;
+}
+
+export async function verifyPassword(password, stored) {
+  const [alg, saltHex, keyHex] = String(stored).split('$');
+  if (alg !== 'scrypt' || !saltHex || !keyHex) return false;
+  const expected = Buffer.from(keyHex, 'hex');
+  const key = await scrypt(password, Buffer.from(saltHex, 'hex'), 64);
+  return key.length === expected.length && crypto.timingSafeEqual(key, expected);
+}
+
+export function issueUserSession(res, userId) {
+  const token = jwt.sign({ role: 'user', sub: userId }, secret(), { expiresIn: MAX_AGE_SECONDS * 3 });
+  res.cookie(USER_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
+    maxAge: MAX_AGE_SECONDS * 3 * 1000,
+    path: '/',
+  });
+}
+
+export function clearUserSession(res) {
+  res.clearCookie(USER_COOKIE, { path: '/' });
+}
+
+export function getUserId(req) {
+  const token = req.cookies?.[USER_COOKIE];
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, secret());
+    return payload.role === 'user' ? Number(payload.sub) : null;
+  } catch {
+    return null;
+  }
 }

@@ -1,7 +1,10 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { query } from './db.js';
-import { checkCredentials, clearSession, isAdmin, issueSession, requireAdmin } from './auth.js';
+import {
+  checkCredentials, clearSession, clearUserSession, getUserId, hashPassword, isAdmin,
+  issueSession, issueUserSession, requireAdmin, verifyPassword,
+} from './auth.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -97,6 +100,55 @@ app.get('/api/auth/me', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ isAdmin: isAdmin(req) });
 });
+
+/* ---------- public user accounts ---------- */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+app.post('/api/users/register', wrap(async (req, res) => {
+  const b = req.body || {};
+  const name = text(b.name, 'Full name', 80);
+  const email = text(b.email, 'Email', 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) throw bad('Enter a valid email address');
+  const password = String(b.password ?? '');
+  if (password.length < 8) throw bad('Password must be at least 8 characters');
+  if (password.length > 128) throw bad('Password is too long');
+  const hash = await hashPassword(password);
+  let rows;
+  try {
+    rows = await query(
+      `INSERT INTO users (name, email, password_hash) VALUES ($1,$2,$3) RETURNING id, name, email`,
+      [name, email, hash],
+    );
+  } catch (err) {
+    if (err.code === '23505') throw bad('An account with this email already exists', 409);
+    throw err;
+  }
+  issueUserSession(res, rows[0].id);
+  res.status(201).json({ user: rows[0] });
+}));
+
+app.post('/api/users/login', wrap(async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+  const rows = await query(`SELECT id, name, email, password_hash FROM users WHERE email = $1`, [email]);
+  const ok = rows.length ? await verifyPassword(password, rows[0].password_hash) : false;
+  if (!ok) throw bad('Incorrect email or password', 401);
+  issueUserSession(res, rows[0].id);
+  res.json({ user: { id: rows[0].id, name: rows[0].name, email: rows[0].email } });
+}));
+
+app.post('/api/users/logout', (_req, res) => {
+  clearUserSession(res);
+  res.json({ user: null });
+});
+
+app.get('/api/users/me', wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const id = getUserId(req);
+  if (!id) return res.json({ user: null });
+  const rows = await query(`SELECT id, name, email FROM users WHERE id = $1`, [id]);
+  res.json({ user: rows[0] || null });
+}));
 
 /* ---------- teams ---------- */
 app.post('/api/teams', requireAdmin, wrap(async (req, res) => {
