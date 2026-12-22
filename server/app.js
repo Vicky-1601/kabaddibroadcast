@@ -262,6 +262,38 @@ app.delete('/api/matches/:id', requireAdmin, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* ---------- database error hints ---------- */
+function describeDbError(err) {
+  const msg = String(err?.message || '');
+  if (err?.code === '28P01' || err?.code === '28000') return 'Database login failed. Check the user and password in DATABASE_URL.';
+  if (err?.code === '3D000') return 'The database named in DATABASE_URL does not exist.';
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|connection string/i.test(msg)) {
+    return 'Cannot reach the database. Check that DATABASE_URL is the full connection string from Neon.';
+  }
+  return null;
+}
+
+/* ---------- health check ---------- */
+app.get('/api/health', wrap(async (_req, res) => {
+  const env = {
+    DATABASE_URL: Boolean(process.env.DATABASE_URL),
+    ADMIN_USERNAME: Boolean(process.env.ADMIN_USERNAME),
+    ADMIN_PASSWORD: Boolean(process.env.ADMIN_PASSWORD),
+    JWT_SECRET: Boolean(process.env.JWT_SECRET),
+  };
+  let database = 'DATABASE_URL is not set';
+  if (env.DATABASE_URL) {
+    try {
+      await query('SELECT 1 FROM teams LIMIT 1');
+      database = 'ok';
+    } catch (err) {
+      database = describeDbError(err) || 'Database query failed. Check the Vercel function logs.';
+    }
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: database === 'ok' && Object.values(env).every(Boolean), env, database });
+}));
+
 /* ---------- fallthrough + errors ---------- */
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
@@ -273,6 +305,8 @@ app.use((err, _req, res, _next) => {
   if (err.code === '23514') return res.status(400).json({ error: 'Those values break a database rule (check dates and numbers)' });
   if (typeof err.code === 'string' && err.code.startsWith('22')) return res.status(400).json({ error: 'One of the values is invalid' });
   console.error(err);
+  const hint = describeDbError(err);
+  if (hint) return res.status(503).json({ error: hint });
   res.status(500).json({ error: 'Server error. Check the database connection and server logs.' });
 });
 

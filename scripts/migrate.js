@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { neon } from '@neondatabase/serverless';
+import { SCHEMA_STATEMENTS } from '../server/schema.js';
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -8,13 +8,7 @@ if (!url) {
 }
 
 const sql = neon(url);
-const ddl = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
-const statements = ddl
-  .split(/;\s*(?:\r?\n|$)/)
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-for (const statement of statements) {
+for (const statement of SCHEMA_STATEMENTS) {
   await sql.query(statement);
 }
-console.log(`Schema applied (${statements.length} statements). No data was inserted.`);
+console.log(`Schema applied (${SCHEMA_STATEMENTS.length} statements). No data was inserted.`);
